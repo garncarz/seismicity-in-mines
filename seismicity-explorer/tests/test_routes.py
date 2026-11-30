@@ -1,5 +1,6 @@
 import unittest
-from unittest.mock import patch
+from datetime import datetime
+from unittest.mock import Mock, patch
 
 from app import create_app
 from app.routes import _filters
@@ -42,6 +43,25 @@ class PanelRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.get_json(), {"id": 42, "identifier": "138 708"})
         self.assertIn("INSERT INTO mining_panels", connection.execute.call_args.args[0])
+
+    def test_event_api_includes_projected_xy_and_geographic_map_coordinates(self):
+        with patch("app.routes.connect") as connect:
+            connection = connect.return_value.__enter__.return_value
+            connection.execute.side_effect = [
+                Mock(fetchone=Mock(return_value=("1989-09-01", "1990-12-01"))),
+                Mock(fetchall=Mock(return_value=[
+                        (9, datetime(1990, 1, 1), 0.5, 1200, -300, -458000, -1103400,
+                         {"source": "test"}, 18.45, 49.83)
+                    ])),
+            ]
+
+            response = self.client.get("/api/events?panel_id=1&period=all")
+
+        self.assertEqual(response.status_code, 200)
+        event = response.get_json()["events"][0]
+        self.assertEqual((event["x_m"], event["y_m"]), (-458000, -1103400))
+        self.assertEqual((event["longitude"], event["latitude"]), (18.45, 49.83))
+        self.assertIn("e.x_m, e.y_m", connection.execute.call_args.args[0])
 
     def test_homepage_serves_the_application_shell(self):
         response = self.client.get("/")

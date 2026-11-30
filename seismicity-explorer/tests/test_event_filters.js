@@ -58,7 +58,7 @@ function complete(index, events) {
   const first = context.applyFilters();
   panelSelect.value = "2";
   const second = context.applyFilters();
-  const selected = [{ id: 2, datetime: '2021,"quoted"', magnitude: null, energy: 0, z_m: 3, latitude: 4, longitude: 5 }];
+  const selected = [{ id: 2, datetime: '2021,"quoted"', magnitude: null, energy: 0, z_m: 3, x_m: 4, y_m: 5 }];
   complete(2, selected);
   await second;
   complete(0, [{ id: 1 }]);
@@ -70,7 +70,7 @@ function complete(index, events) {
   assert.strictEqual(downloads.length, 1);
   assert.strictEqual(
     downloads[0],
-    'ID,DateTime,Magnitude,Energy,Z (m),Latitude,Longitude\n2,"2021,""quoted""",,0,3,4,5',
+    'ID,DateTime,Magnitude,Energy,Z (m),X (m),Y (m)\n2,"2021,""quoted""",,0,3,4,5',
   );
 
   const third = context.applyFilters();

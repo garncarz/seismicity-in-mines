@@ -456,7 +456,7 @@ def list_events():
         if panel_error:
             return panel_error
         rows = connection.execute(
-            "SELECT e.id, e.observed_at, e.magnitude, e.energy, e.z_m, "
+            "SELECT e.id, e.observed_at, e.magnitude, e.energy, e.z_m, e.x_m, e.y_m, "
             "e.attributes, ST_X(ST_Transform(e.geom, 4326)), "
             "ST_Y(ST_Transform(e.geom, 4326)) "
             "FROM seismic_events e JOIN mining_panels p ON p.id = %s "
@@ -472,9 +472,11 @@ def list_events():
                     "magnitude": row[2],
                     "energy": row[3],
                     "z_m": row[4],
-                    "attributes": row[5],
-                    "longitude": row[6],
-                    "latitude": row[7],
+                    "x_m": row[5],
+                    "y_m": row[6],
+                    "attributes": row[7],
+                    "longitude": row[8],
+                    "latitude": row[9],
                 }
                 for row in rows
             ],

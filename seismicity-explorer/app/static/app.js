@@ -373,7 +373,7 @@ function exportEventsToCsv() {
   const timestamp = new Date().toISOString().slice(0, 10);
   const filename = `seismic_events_${panelName}_${timestamp}.csv`;
   
-  const headers = ["ID", "DateTime", "Magnitude", "Energy", "Z (m)", "Latitude", "Longitude"];
+  const headers = ["ID", "DateTime", "Magnitude", "Energy", "Z (m)", "X (m)", "Y (m)"];
   const rows = [headers];
   
   for (const event of currentEvents) {
@@ -383,8 +383,8 @@ function exportEventsToCsv() {
       event.magnitude !== null && event.magnitude !== undefined ? event.magnitude : "",
       event.energy !== null && event.energy !== undefined ? event.energy : "",
       event.z_m !== null && event.z_m !== undefined ? event.z_m : "",
-      event.latitude,
-      event.longitude,
+      event.x_m,
+      event.y_m,
     ]);
   }
   
