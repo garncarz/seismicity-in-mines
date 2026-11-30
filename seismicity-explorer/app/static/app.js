@@ -32,6 +32,8 @@ let originalDescription = null;
 let energyChart;
 let timeChart;
 let coordinateGridRequest = 0;
+let currentEvents = [];
+let eventRequest = 0;
 
 const formatNumber = (value, fractionDigits = 2) =>
   value === null || value === undefined ? "—" :
@@ -350,6 +352,63 @@ function updateStatistics(stats) {
   });
 }
 
+function updateMiningPeriodInfo() {
+  const infoElement = $("#mining-period-info");
+  const panel = panels.find((item) => String(item.id) === panelSelect.value);
+  if ($("#period").value === "mining" && panel) {
+    infoElement.textContent = `Mining period: ${panel.mining_start || "not set"} to ${panel.mining_end || "not set"}`;
+    infoElement.style.display = "block";
+  } else {
+    infoElement.style.display = "none";
+  }
+}
+
+function exportEventsToCsv() {
+  if (!currentEvents || currentEvents.length === 0) {
+    showNotice("No events to export. Apply filters first.");
+    return;
+  }
+  const panel = panels.find((item) => String(item.id) === panelSelect.value);
+  const panelName = panel ? panel.identifier.replace(/[^a-z0-9]/gi, "_") : "panel";
+  const timestamp = new Date().toISOString().slice(0, 10);
+  const filename = `seismic_events_${panelName}_${timestamp}.csv`;
+  
+  const headers = ["ID", "DateTime", "Magnitude", "Energy", "Z (m)", "Latitude", "Longitude"];
+  const rows = [headers];
+  
+  for (const event of currentEvents) {
+    rows.push([
+      event.id,
+      event.datetime,
+      event.magnitude !== null && event.magnitude !== undefined ? event.magnitude : "",
+      event.energy !== null && event.energy !== undefined ? event.energy : "",
+      event.z_m !== null && event.z_m !== undefined ? event.z_m : "",
+      event.latitude,
+      event.longitude,
+    ]);
+  }
+  
+  const csvContent = rows.map(row => 
+    row.map(cell => {
+      const cellStr = String(cell !== null && cell !== undefined ? cell : "");
+      return cellStr.includes(",") || cellStr.includes("\"") || cellStr.includes("\n")
+        ? `"${cellStr.replace(/"/g, '""')}"`
+        : cellStr;
+    }).join(",")
+  ).join("\n");
+  
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(link.href);
+  clearNotice();
+  showNotice(`Exported ${currentEvents.length} event${currentEvents.length !== 1 ? "s" : ""} to ${filename}`);
+}
+
 function filterQuery() {
   const panelId = panelSelect.value;
   if (!panelId) throw new Error("Select a mining panel first.");
@@ -371,6 +430,8 @@ function filterQuery() {
 }
 
 async function applyFilters() {
+  const requestId = ++eventRequest;
+  currentEvents = [];
   clearNotice();
   try {
     const query = filterQuery();
@@ -378,11 +439,14 @@ async function applyFilters() {
       requestJson(`/api/events?${query}`),
       requestJson(`/api/statistics?${query}`),
     ]);
-    drawEvents(events.events);
+    if (requestId !== eventRequest) return;
+    currentEvents = events.events;
+    drawEvents(currentEvents);
     updateStatistics(stats);
+    updateMiningPeriodInfo();
     $("#event-count").textContent = `${formatNumber(stats.count, 0)} matching events · ${formatNumber(events.returned, 0)} shown${events.truncated ? ` (map limited to ${formatNumber(events.limit, 0)})` : ""}`;
   } catch (error) {
-    showNotice(error.message);
+    if (requestId === eventRequest) showNotice(error.message);
   }
 }
 
@@ -414,15 +478,22 @@ async function loadPanels(selectedId = null) {
     ? panels.find((panel) => String(panel.id) === String(selectedId))
     : null;
   if (selectedId && selectedPanel) seamSelect.value = (selectedPanel.seam || "").trim();
-  const visiblePanels = panelsForSelectedSeam();
-  const defaultPanel = visiblePanels.find((panel) => panel.identifier === "138 708") || visiblePanels[0];
-  populatePanelSelect(selectedPanel ? selectedPanel.id : defaultPanel ? defaultPanel.id : null);
+  populatePanelSelect(selectedPanel ? selectedPanel.id : null);
   selectPanel();
 }
 
 function selectPanel() {
   const panel = panels.find((item) => String(item.id) === panelSelect.value);
+  eventRequest += 1;
+  currentEvents = [];
+  updateMiningPeriodInfo();
   fitPanel(panel);
+  const dashboardTitle = $("#dashboard-panel-title");
+  if (panel) {
+    dashboardTitle.textContent = `Panel ${panel.identifier}`;
+  } else {
+    dashboardTitle.textContent = "All seams / Choose a panel";
+  }
   $("#panel-summary").textContent = panel
     ? `Monitoring boundary: ${formatNumber(panel.buffer_m, 0)} m buffer · Mining: ${panel.mining_start || "not set"} to ${panel.mining_end || "not set"}`
     : "";
@@ -582,8 +653,13 @@ async function importWorkbook(event) {
   }
 }
 
-$("#period").addEventListener("change", () => $("#date-range").classList.toggle("hidden", $("#period").value !== "range"));
+$("#period").addEventListener("change", () => {
+  $("#date-range").classList.toggle("hidden", $("#period").value !== "range");
+  updateMiningPeriodInfo();
+  if (panelSelect.value) applyFilters();
+});
 $("#apply-filters").addEventListener("click", applyFilters);
+$("#export-events-csv").addEventListener("click", exportEventsToCsv);
 panelSelect.addEventListener("change", selectPanel);
 seamSelect.addEventListener("change", () => {
   const selectedPanelId = panelSelect.value;

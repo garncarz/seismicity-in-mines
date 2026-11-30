@@ -36,10 +36,9 @@ The persistent development database uses `VÝPIS SL VŠE 1.8.1989 - 30.5.2019.xl
 as its event catalogue (143,125 accepted rows). The measured-depth workbook
 contains 14 borehole points and the interpolated grid contains 5,100 points;
 both are for Sloj 40 and are retained in the database but are not shown on the
-map while the application is being prepared for multiple seams. Panel
-`138 708` is preselected as Sloj 38, with its 1989-09-01 to 1990-12-01 mining
-period and 100 m monitoring buffer. A fresh database volume does not contain
-these imports until the workbooks are imported.
+map while the application is being prepared for multiple seams. The application
+opens in the all-seams overview with no panel selected. A fresh database volume
+does not contain these imports until the workbooks are imported.
 
 ## Run locally or deploy
 
@@ -107,4 +106,5 @@ filter then explains that complete dates are required. Buffer operations are
 computed in PostGIS in EPSG:5514. Only map output is transformed to WGS84. The
 map uses Leaflet/OpenStreetMap and Chart.js browser assets from public CDNs.
 
-Run the focused checks with `python -m pytest -q`.
+Run the focused checks with `python -m pytest -q`. Frontend behavior tests
+require Node.js and are skipped if it is unavailable.

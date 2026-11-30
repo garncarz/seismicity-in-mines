@@ -23,7 +23,7 @@
         <aside class="sidebar">
           <section class="card">
             <div class="section-title">
-              <div><p class="eyebrow">DASHBOARD</p><h2>Panel 138 708</h2></div>
+              <div><p class="eyebrow">DASHBOARD</p><h2 id="dashboard-panel-title">All seams / Choose a panel</h2></div>
               <div class="section-actions">
                 <button id="clear-panel-selection" class="button secondary icon-button" type="button"
                   aria-label="Clear panel selection and show overview" title="Clear panel selection and show overview">
@@ -52,6 +52,7 @@
               <option value="range">Custom date interval</option>
               <option value="all">All dates</option>
             </select>
+            <div id="mining-period-info" class="muted small" style="display: none; margin-top: 0.5rem; padding: 0.5rem; background-color: #f0f4f4; border-radius: 4px;"></div>
             <p class="muted small">“All dates” ignores mining dates. “Mining period” uses this panel’s saved dates. Custom dates include both endpoints.</p>
             <div id="date-range" class="date-grid hidden">
               <div>
@@ -93,7 +94,10 @@
               <div><label for="min-energy">Minimum energy</label><input id="min-energy" type="number" min="0" step="any" placeholder="Any"></div>
               <div><label for="min-magnitude">Minimum magnitude</label><input id="min-magnitude" type="number" step="any" placeholder="Any"></div>
             </div>
-            <button id="apply-filters" class="button primary full" type="button">Apply filters</button>
+            <div class="button-row">
+              <button id="apply-filters" class="button primary" type="button">Apply filters</button>
+              <button id="export-events-csv" class="button secondary" type="button">Export to CSV</button>
+            </div>
             <p class="muted small">Spatial selection uses the monitoring boundary; time and value filters are applied independently.</p>
           </section>
 
