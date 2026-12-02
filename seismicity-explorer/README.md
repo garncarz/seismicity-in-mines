@@ -77,9 +77,20 @@ From this directory:
    host's existing certificate process. The initial `.env.example` hostname is
    `seismicity.dev.garncarz.cz`; changing it does not require an app rebuild.
 
-The database volume is named `seismicity_data`. Back it up using the normal
-PostgreSQL backup process. Schema version 1 is applied by the app at startup;
-future schema changes should be added as numbered migrations.
+The database volume is named `seismicity_data`. Schema version 1 is applied by
+the app at startup; future schema changes should be added as numbered migrations.
+
+## Database backups
+
+With the database running, run `./backup.sh` to create a PostgreSQL custom-format
+dump in `backups/`. The filename contains the backup time in UTC. Optionally pass
+a different directory, for example `./backup.sh /path/to/backups`. Existing files
+are never overwritten; a second run in the same second fails instead.
+
+The script can be run on a schedule (for example with cron), but does not set one
+up or remove old backups. Store copies off the database host and periodically test
+restoring them into a separate compatible PostgreSQL/PostGIS database. The dump
+includes imported database records and panels, not the original Excel files.
 
 ## Use
 
