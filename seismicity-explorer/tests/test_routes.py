@@ -103,6 +103,7 @@ class PanelRouteTests(unittest.TestCase):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Seismicity Explorer", response.data)
+        self.assertIn(b'href="/static/favicon-64.png"', response.data)
         self.assertIn(b'<option value="mining" selected>', response.data)
         self.assertIn(b'id="save-panel" class="button primary" type="button">Save panel', response.data)
         self.assertIn(b'id="show-panel-outlines" type="checkbox" checked', response.data)
@@ -114,6 +115,12 @@ class PanelRouteTests(unittest.TestCase):
         self.assertIn(b'placeholder="YYYY-MM-DD"', response.data)
         self.assertNotIn(b'id="show-boreholes"', response.data)
         self.assertNotIn(b'id="show-grid"', response.data)
+
+    def test_favicon_is_served_as_png(self):
+        response = self.client.get("/static/favicon-64.png")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.mimetype, "image/png")
+        self.assertTrue(response.data.startswith(b"\x89PNG\r\n\x1a\n"))
 
     def test_api_filter_defaults_to_the_panel_mining_period(self):
         with self.client.application.test_request_context("/api/events?panel_id=1"):
