@@ -43,6 +43,42 @@ class PanelRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.get_json(), {"id": 42, "identifier": "138 708"})
         self.assertIn("INSERT INTO mining_panels", connection.execute.call_args.args[0])
+        self.assertIs(connection.execute.call_args.args[1][7], False)
+
+    def test_panel_exclusion_is_returned_and_persisted(self):
+        with patch("app.routes.connect") as connect:
+            connection = connect.return_value.__enter__.return_value
+            connection.execute.return_value.fetchall.return_value = [
+                (42, "138 708", None, None, None, 100, None, None, True)
+            ]
+            self.assertTrue(self.client.get("/api/panels").get_json()[0]["exclude_from_processing"])
+            connection.execute.return_value.fetchone.return_value = (
+                42, "138 708", None, None, None, 100, "original", [], True
+            )
+            self.assertTrue(self.client.get("/api/panels/42").get_json()["exclude_from_processing"])
+            connection.execute.return_value.fetchone.return_value = (42,)
+            response = self.client.put(
+                "/api/panels/42", json={**PANEL, "exclude_from_processing": True}
+            )
+            self.assertEqual(response.status_code, 200)
+            self.assertIs(connection.execute.call_args.args[1][7], True)
+            response = self.client.put("/api/panels/42", json=PANEL)
+            self.assertEqual(response.status_code, 200)
+            self.assertIsNone(connection.execute.call_args.args[1][7])
+            self.assertIn("COALESCE(%s, exclude_from_processing)", connection.execute.call_args.args[0])
+            response = self.client.post(
+                "/api/panels", json={**PANEL, "exclude_from_processing": True}
+            )
+            self.assertEqual(response.status_code, 201)
+            self.assertIs(connection.execute.call_args.args[1][7], True)
+
+    def test_panel_exclusion_rejects_non_boolean(self):
+        with patch("app.routes.connect") as connect:
+            for method, url in ((self.client.post, "/api/panels"), (self.client.put, "/api/panels/42")):
+                for value in ("false", None, 1):
+                    response = method(url, json={**PANEL, "exclude_from_processing": value})
+                    self.assertEqual(response.status_code, 400)
+            connect.assert_not_called()
 
     def test_event_api_includes_projected_xy_and_geographic_map_coordinates(self):
         with patch("app.routes.connect") as connect:

@@ -135,6 +135,7 @@
             <input id="panel-identifier" type="text" maxlength="100" placeholder="e.g. 138 708" required>
             <label for="panel-seam">Seam / sloj (optional)</label>
             <input id="panel-seam" type="text" maxlength="100" placeholder="e.g. Sloj 40">
+            <label class="checkbox-label"><input id="panel-exclude" type="checkbox"> Exclude from further processing</label>
             <div class="date-grid">
               <div>
                 <label for="panel-start">Mining starts</label>
@@ -204,6 +205,7 @@
           <div id="map" aria-label="Interactive map of mining panels and seismic events"></div>
           <div class="map-legend">
             <span class="legend-dot"></span> Events: size by energy · red intensity by magnitude
+            <span class="coordinate-grid-legend">Faded panel outlines are excluded from processing.</span>
             <span class="coordinate-grid-legend">Dashed grid lines and labels show EPSG:5514 X/Y coordinates in metres.</span>
           </div>
 

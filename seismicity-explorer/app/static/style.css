@@ -35,6 +35,8 @@ main { margin: 0 auto; max-width: 1800px; padding: 16px; }
 .icon-button span { font-size: 16px; line-height: 1; }
 h2 { font-size: 15px; letter-spacing: -.015em; margin: 0; }
 label { color: #4b5c68; display: block; font-size: 11px; font-weight: 650; margin: 11px 0 5px; }
+.checkbox-label { align-items: center; display: flex; gap: 5px; }
+.checkbox-label input { accent-color: var(--blue); min-height: auto; width: auto; }
 input, select, textarea {
   background: white; border: 1px solid #cdd8df; border-radius: 5px; color: var(--ink);
   font: inherit; font-size: 12px; min-height: 34px; padding: 7px 9px; width: 100%;

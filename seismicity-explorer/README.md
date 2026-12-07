@@ -77,7 +77,7 @@ From this directory:
    host's existing certificate process. The initial `.env.example` hostname is
    `seismicity.dev.garncarz.cz`; changing it does not require an app rebuild.
 
-The database volume is named `seismicity_data`. Schema version 1 is applied by
+The database volume is named `seismicity_data`. Schema migrations are applied by
 the app at startup; future schema changes should be added as numbered migrations.
 
 ## Database backups
@@ -101,6 +101,9 @@ Open the configured HTTPS host. The UI supports:
   inputs, buffer distance, and a dynamic ordered list of boundary points;
   previewing the polygon and buffer before creating or editing a panel. Edits
   retain the saved original description for provenance;
+- marking a panel as excluded from further processing. Excluded panels remain
+  selectable and viewable, but their overview outlines are lighter and do not
+  contribute to overview auto-zoom. The flag does not filter event queries;
 - filtering by panel monitoring area, the selected panel's mining period
   (default), a custom inclusive date range, minimum energy, or minimum
   magnitude;

@@ -3,8 +3,8 @@ import unicodedata
 from datetime import date
 
 from pyproj import Transformer
-from shapely import transform as transform_geometry
 from shapely.geometry import Polygon, mapping
+from shapely.ops import transform as transform_geometry
 
 
 _TO_WGS84 = Transformer.from_crs("EPSG:5514", "EPSG:4326", always_xy=True)
@@ -103,14 +103,8 @@ def parse_panel(description: str) -> dict:
         raise PanelInputError("Buffer distance must be between 0 and 100,000 metres.")
 
     monitoring = polygon.buffer(buffer_m)
-    def to_wgs84(coordinates):
-        longitudes, latitudes = _TO_WGS84.transform(
-            coordinates[:, 0], coordinates[:, 1]
-        )
-        return [[longitude, latitude] for longitude, latitude in zip(longitudes, latitudes)]
-
-    original_wgs84 = transform_geometry(polygon, to_wgs84)
-    monitoring_wgs84 = transform_geometry(monitoring, to_wgs84)
+    original_wgs84 = transform_geometry(_TO_WGS84.transform, polygon)
+    monitoring_wgs84 = transform_geometry(_TO_WGS84.transform, monitoring)
     return {
         "identifier": identifier,
         "vertices": vertices,

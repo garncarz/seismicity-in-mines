@@ -128,7 +128,7 @@ def list_panels():
         rows = connection.execute(
             "SELECT id, identifier, seam, mining_start, mining_end, buffer_m, "
             "ST_AsGeoJSON(ST_Transform(boundary, 4326)), "
-            "ST_AsGeoJSON(ST_Transform(monitoring_area, 4326)) "
+            "ST_AsGeoJSON(ST_Transform(monitoring_area, 4326)), exclude_from_processing "
             "FROM mining_panels ORDER BY identifier, id"
         ).fetchall()
     return jsonify(
@@ -142,6 +142,7 @@ def list_panels():
                 "buffer_m": row[5],
                 "boundary": geojson_value(row[6]),
                 "monitoring_area": geojson_value(row[7]),
+                "exclude_from_processing": row[8],
             }
             for row in rows
         ]
@@ -153,7 +154,7 @@ def get_panel(panel_id: int):
     with connect() as connection:
         row = connection.execute(
             "SELECT id, identifier, seam, mining_start, mining_end, buffer_m, "
-            "original_description, vertices FROM mining_panels WHERE id = %s",
+            "original_description, vertices, exclude_from_processing FROM mining_panels WHERE id = %s",
             (panel_id,),
         ).fetchone()
     if not row:
@@ -168,6 +169,7 @@ def get_panel(panel_id: int):
             "buffer_m": row[5],
             "description": row[6],
             "vertices": row[7],
+            "exclude_from_processing": row[8],
         }
     )
 
@@ -201,13 +203,16 @@ def create_panel():
     parsed, seam, error = _panel_input()
     if error:
         return error
+    excluded = request.get_json().get("exclude_from_processing", False)
+    if not isinstance(excluded, bool):
+        return jsonify({"error": "Exclude from processing must be a boolean."}), 400
     polygon = Polygon(parsed["vertices"])
     with connect() as connection:
         row = connection.execute(
             "INSERT INTO mining_panels "
             "(identifier, seam, mining_start, mining_end, buffer_m, original_description, "
-            "vertices, boundary, monitoring_area) "
-            "VALUES (%s, %s, %s, %s, %s, %s, %s, "
+            "vertices, exclude_from_processing, boundary, monitoring_area) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, "
             "ST_SetSRID(ST_GeomFromText(%s), 5514), "
             "ST_Multi(ST_Buffer(ST_SetSRID(ST_GeomFromText(%s), 5514), %s))) "
             "RETURNING id",
@@ -219,6 +224,7 @@ def create_panel():
                 parsed["buffer_m"],
                 request.get_json()["description"],
                 Jsonb(parsed["vertices"]),
+                excluded,
                 polygon.wkt,
                 polygon.wkt,
                 parsed["buffer_m"],
@@ -233,6 +239,9 @@ def update_panel(panel_id: int):
     if error:
         return error
     data = request.get_json(silent=True) or {}
+    excluded = data.get("exclude_from_processing")
+    if "exclude_from_processing" in data and not isinstance(excluded, bool):
+        return jsonify({"error": "Exclude from processing must be a boolean."}), 400
     original_description = data.get("original_description", data.get("description"))
     if not isinstance(original_description, str):
         return jsonify({"error": "Original panel description must be text."}), 400
@@ -241,6 +250,7 @@ def update_panel(panel_id: int):
         row = connection.execute(
             "UPDATE mining_panels SET identifier = %s, seam = %s, mining_start = %s, "
             "mining_end = %s, buffer_m = %s, original_description = %s, vertices = %s, "
+            "exclude_from_processing = COALESCE(%s, exclude_from_processing), "
             "boundary = ST_SetSRID(ST_GeomFromText(%s), 5514), "
             "monitoring_area = ST_Multi(ST_Buffer(ST_SetSRID(ST_GeomFromText(%s), 5514), %s)), "
             "updated_at = now() WHERE id = %s RETURNING id",
@@ -252,6 +262,7 @@ def update_panel(panel_id: int):
                 parsed["buffer_m"],
                 original_description,
                 Jsonb(parsed["vertices"]),
+                excluded,
                 polygon.wkt,
                 polygon.wkt,
                 parsed["buffer_m"],

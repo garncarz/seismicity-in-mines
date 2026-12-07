@@ -10,19 +10,26 @@ def connect() -> psycopg.Connection:
 
 
 def migrate() -> None:
-    migration = Path(__file__).parent / "migrations" / "001_initial.sql"
+    migrations = (
+        (1, "001_initial.sql"),
+        (2, "002_panel_exclude_from_processing.sql"),
+    )
     with connect() as connection:
         connection.execute("CREATE EXTENSION IF NOT EXISTS postgis")
         connection.execute(
             "CREATE TABLE IF NOT EXISTS schema_migrations "
             "(version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())"
         )
-        applied = connection.execute(
-            "SELECT 1 FROM schema_migrations WHERE version = 1"
-        ).fetchone()
-        if not applied:
-            connection.execute(migration.read_text())
-            connection.execute("INSERT INTO schema_migrations (version) VALUES (1)")
+        for version, filename in migrations:
+            applied = connection.execute(
+                "SELECT 1 FROM schema_migrations WHERE version = %s", (version,)
+            ).fetchone()
+            if not applied:
+                migration = Path(__file__).parent / "migrations" / filename
+                connection.execute(migration.read_text())
+                connection.execute(
+                    "INSERT INTO schema_migrations (version) VALUES (%s)", (version,)
+                )
 
 
 def geojson_value(value: str | None) -> dict | None:

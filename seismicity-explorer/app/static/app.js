@@ -208,7 +208,7 @@ function selectPanelById(panelId) {
 }
 
 function panelBoundaryLayer(panel, style) {
-  const label = panel.seam ? `${panel.identifier} · ${panel.seam}` : panel.identifier;
+  const label = `${panel.seam ? `${panel.identifier} · ${panel.seam}` : panel.identifier}${panel.exclude_from_processing ? " · Excluded from processing" : ""}`;
   return L.geoJSON(panel.boundary, {
     style,
     onEachFeature: (_feature, layer) => {
@@ -256,9 +256,10 @@ function fitPanel(panel) {
     targetBounds = L.latLngBounds();
     for (const item of panelsForSelectedSeam()) {
       const boundary = panelBoundaryLayer(item, {
-        color: "#526b78", weight: 2, fillColor: "#526b78", fillOpacity: 0.03,
+        color: "#526b78", weight: 2, opacity: item.exclude_from_processing ? 0.25 : 1,
+        fillColor: "#526b78", fillOpacity: item.exclude_from_processing ? 0.01 : 0.03,
       });
-      targetBounds.extend(boundary.getBounds());
+      if (!item.exclude_from_processing) targetBounds.extend(boundary.getBounds());
       if (showPanelOutlines.checked) panelLayer.addLayer(boundary);
     }
   }
@@ -550,6 +551,7 @@ function clearEditor() {
   previewLayer.clearLayers();
   $("#panel-identifier").value = "";
   $("#panel-seam").value = "";
+  $("#panel-exclude").checked = false;
   $("#panel-start").value = "";
   $("#panel-end").value = "";
   $("#panel-start-picker").value = "";
@@ -572,6 +574,7 @@ async function savePanel() {
       body: JSON.stringify({
         description,
         seam: $("#panel-seam").value,
+        exclude_from_processing: $("#panel-exclude").checked,
         ...(editingId ? { original_description: originalDescription } : {}),
       }),
     });
@@ -593,6 +596,7 @@ async function editPanel() {
     originalDescription = panel.description;
     $("#panel-identifier").value = panel.identifier;
     $("#panel-seam").value = panel.seam || "";
+    $("#panel-exclude").checked = panel.exclude_from_processing;
     $("#panel-start").value = panel.mining_start || "";
     $("#panel-end").value = panel.mining_end || "";
     $("#panel-start-picker").value = panel.mining_start || "";
