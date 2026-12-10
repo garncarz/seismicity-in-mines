@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LithoLab — Archive Explorer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i></div><div><span class="eyebrow">GEOLOGICAL DATA WORKSPACE</span><h1>LithoLab <span>/ Archive Explorer</span></h1></div></div>
+    <div class="top-actions"><span class="source-badge">● &nbsp;Source archive read-only</span><a class="source-badge" href="/training">Training &amp; models</a><button id="import" class="primary">Scan archive</button></div>
+  </header>
+  <main>
+    <section class="overview">
+      <div class="overview-heading"><div><span class="eyebrow">COLLECTION OVERVIEW</span><h2>Discover the archive</h2></div><p id="last-import">No scan yet</p></div>
+      <div class="stats">
+        <div><span>FILES DISCOVERED</span><strong id="stat-files">—</strong><small>Original archive files</small></div>
+        <div><span>IMAGES &amp; PDFS</span><strong id="stat-viewable">—</strong><small>Available for inspection</small></div>
+        <div><span>POSSIBLE RELATIONSHIPS</span><strong id="stat-pairs">—</strong><small>Awaiting review</small></div>
+        <div><span>NEEDS ATTENTION</span><strong id="stat-errors">—</strong><small>Files with read issues</small></div>
+      </div>
+    </section>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <section class="workspace">
+      <aside class="browser">
+        <div class="panel-heading"><div><span class="eyebrow">SOURCE ARCHIVE</span><h2>Collection browser</h2></div><span id="result-count" class="count"></span></div>
+        <label class="sr-only" for="search">Search paths</label><input id="search" type="search" placeholder="Search filenames or paths…">
+        <div class="filters"><label><span>Format</span><select id="format"><option value="">All formats</option><option value="image">Images</option><option value="pdf">PDF</option><option value="other">Other files</option></select></label><label><span>Status</span><select id="status-filter"><option value="">All statuses</option><option value="unreviewed">Unreviewed</option><option value="in_review">In review</option><option value="processed">Processed</option><option value="error">Read issues</option></select></label></div>
+        <details class="folders"><summary>Directory hierarchy <span id="folder-label">All folders</span></summary><div id="tree"></div></details>
+        <div class="list-heading"><span>FILES</span><span>FORMAT / STATUS</span></div>
+        <div id="file-list" class="file-list"></div>
+      </aside>
+      <section class="inspector">
+        <div class="panel-heading inspector-heading"><div><span class="eyebrow">VISUAL INSPECTION</span><h2 id="selected-title">Select a file</h2><p id="selected-path">Choose an item from the collection browser.</p></div><span id="selected-format" class="format-badge">ARCHIVE</span></div>
+        <div class="viewer-toolbar"><div><button id="zoom-out" title="Zoom out" disabled>−</button><button id="zoom-fit" disabled>Fit</button><button id="zoom-in" title="Zoom in" disabled>+</button><span id="zoom-label">Fit</span></div><div class="page-controls"><button id="prev-page" aria-label="Previous page" disabled>‹</button><span id="page-label">Page —</span><button id="next-page" aria-label="Next page" disabled>›</button><button id="annotate" disabled>✎ &nbsp;Annotate page</button></div></div>
+        <div id="viewer" class="viewer"><div id="placeholder" class="placeholder"><div class="placeholder-icon">⌗</div><strong>Inspect the source material</strong><span>Select an image or PDF to begin.</span></div><img id="image" alt="Selected archive scan" hidden draggable="false"><iframe id="pdf" title="PDF preview" hidden></iframe></div>
+        <div class="viewer-footer"><span>IMAGE PREVIEW · SCROLL TO NAVIGATE · DRAG TO PAN</span><span id="preview-note">Originals are never modified</span></div>
+        <div class="details-grid">
+          <section class="details-section"><div class="section-title"><div><span class="eyebrow">PROVENANCE</span><h3>File information</h3></div></div><dl id="metadata"><dt>Source</dt><dd>Not selected</dd></dl></section>
+          <section class="details-section"><div class="section-title"><div><span class="eyebrow">DISCOVERY</span><h3>Possible relationships</h3></div><span id="relationship-count" class="count">0</span></div><p class="hint">Suggestions are not proof of equivalence. Review the source files before accepting.</p><div id="relationships" class="relationships"><p class="empty">Select a file to see suggestions.</p></div></section>
+        </div>
+      </section>
+    </section>
+    <section class="review-section"><div class="section-title"><div><span class="eyebrow">REVIEW QUEUE</span><h2>Uncertain relationships</h2></div><span id="queue-count" class="count"></span></div><p class="hint">Exact duplicates are identified by checksum; matching names only suggest a possible relationship.</p><div id="queue"></div></section>
+  </main>
+</body>
+</html>
