@@ -53,6 +53,7 @@ This project aims to analyze and predict seismic events in mining environments u
 
 ## Directory Structure
 
+- `litholab/`: Geological archive discovery application; see its [README](litholab/README.md).
 - `seismi/`: Core Python modules for data loading, modeling, and plotting.
 - `maps.ipynb`, `transformers.ipynb`: Main Jupyter notebooks for experiments.
 - Data files: Excel and shapefiles for seismic events and mine maps.

@@ -1,0 +1,74 @@
+services:
+  app:
+    build:
+      context: .
+      target: web
+    user: "${LITHOLAB_UID:-1000}:${LITHOLAB_GID:-1000}"
+    environment:
+      LITHOLAB_ARCHIVE: "${LITHOLAB_ARCHIVE_PATH:?Set LITHOLAB_ARCHIVE_PATH to the absolute archive path}"
+      LITHOLAB_DATABASE: "/data/${LITHOLAB_DB_NAME:-catalog.sqlite3}"
+      LITHOLAB_RUNS: /runs
+    volumes:
+      - type: bind
+        source: "${LITHOLAB_ARCHIVE_PATH:?Set LITHOLAB_ARCHIVE_PATH to the absolute archive path}"
+        target: "${LITHOLAB_ARCHIVE_PATH:?Set LITHOLAB_ARCHIVE_PATH to the absolute archive path}"
+        read_only: true
+      - "${LITHOLAB_STATE_DIR:-./instance}:/data"
+      - "${LITHOLAB_MODELS_DIR:-./instance/training-runs}:/runs"
+    ports:
+      - "127.0.0.1:${LITHOLAB_PORT:-5879}:8000"
+    restart: unless-stopped
+
+  worker:
+    network_mode: none
+    build:
+      context: .
+      target: training
+    user: "${LITHOLAB_UID:-1000}:${LITHOLAB_GID:-1000}"
+    environment:
+      LITHOLAB_ARCHIVE: "${LITHOLAB_ARCHIVE_PATH:?Set LITHOLAB_ARCHIVE_PATH to the absolute archive path}"
+      LITHOLAB_DATABASE: "/data/${LITHOLAB_DB_NAME:-catalog.sqlite3}"
+      LITHOLAB_RUNS: /runs
+    volumes:
+      - type: bind
+        source: "${LITHOLAB_ARCHIVE_PATH:?Set LITHOLAB_ARCHIVE_PATH to the absolute archive path}"
+        target: "${LITHOLAB_ARCHIVE_PATH:?Set LITHOLAB_ARCHIVE_PATH to the absolute archive path}"
+        read_only: true
+      - "${LITHOLAB_STATE_DIR:-./instance}:/data"
+      - "${LITHOLAB_MODELS_DIR:-./instance/training-runs}:/runs"
+    entrypoint: ["python", "worker.py"]
+    command: []
+    restart: unless-stopped
+
+  train:
+    profiles: ["training"]
+    network_mode: none
+    build:
+      context: .
+      target: training
+    user: "${LITHOLAB_UID:-1000}:${LITHOLAB_GID:-1000}"
+    environment:
+      LITHOLAB_ARCHIVE: "${LITHOLAB_ARCHIVE_PATH:?Set LITHOLAB_ARCHIVE_PATH to the absolute archive path}"
+      LITHOLAB_DATABASE: "/data/${LITHOLAB_DB_NAME:-catalog.sqlite3}"
+    volumes:
+      - type: bind
+        source: "${LITHOLAB_ARCHIVE_PATH:?Set LITHOLAB_ARCHIVE_PATH to the absolute archive path}"
+        target: "${LITHOLAB_ARCHIVE_PATH:?Set LITHOLAB_ARCHIVE_PATH to the absolute archive path}"
+        read_only: true
+      - "${LITHOLAB_STATE_DIR:-./instance}:/data:ro"
+      - "${LITHOLAB_MODELS_DIR:-./instance/training-runs}:/runs"
+
+  backup:
+    profiles: ["backup"]
+    network_mode: none
+    build:
+      context: .
+      target: web
+    user: "${LITHOLAB_UID:-1000}:${LITHOLAB_GID:-1000}"
+    environment:
+      LITHOLAB_DATABASE: "/data/${LITHOLAB_DB_NAME:-catalog.sqlite3}"
+    volumes:
+      - "${LITHOLAB_STATE_DIR:-./instance}:/data:ro"
+      - "${LITHOLAB_MODELS_DIR:-./instance/training-runs}:/models:ro"
+      - "./backups:/backups"
+    entrypoint: ["python", "backup.py"]

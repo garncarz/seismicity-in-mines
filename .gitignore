@@ -8,3 +8,11 @@
 *.xls*
 
 vrty/
+
+# Local geological source material and LithoLab state
+boreholes/
+litholab/instance/
+litholab/backups/
+litholab/.venv/
+__pycache__/
+*.py[cod]

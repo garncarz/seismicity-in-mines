@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Annotate · LithoLab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='editor.css') }}">
+  <script defer src="{{ url_for('static', filename='editor.js') }}"></script>
+</head>
+<body class="editor-page" data-file-id="{{ file_id }}" data-page="{{ page }}">
+  <header class="editor-header">
+    <a class="back-link" href="/">← <span>Archive</span></a>
+    <div class="editor-title"><span class="eyebrow">LITHOLAB / ANNOTATION</span><h1 id="source-name">Preparing image…</h1><p id="source-details">Preparing a full-resolution working image. Large scans may take a few minutes.</p></div>
+    <span id="save-state" role="status" aria-live="polite">Preparing…</span>
+    <button id="clear" class="reset-page" title="Clear annotations from this page" disabled>Clear page</button>
+    <button id="reset" class="reset-page" title="Discard unsaved annotations on this page" disabled>Reset page</button>
+    <button id="save" class="primary" disabled>Save annotations</button>
+  </header>
+  <main class="editor-layout">
+    <aside class="editor-sidebar">
+      <div class="sidebar-title"><span class="eyebrow">ANNOTATION WORKSPACE</span><h2>Areas</h2></div>
+      <p id="area-help" class="palette-hint">Drag to create an area. Move its corners or side arrows to fit the scan.</p>
+      <button id="delete-area" class="delete-area" disabled>Delete selected area</button>
+      <label class="control-label" for="opacity">Overlay opacity <output id="opacity-value">55%</output></label>
+      <input id="opacity" type="range" min="0" max="100" value="55">
+      <div class="side-divider"></div>
+      <div class="palette-heading"><div><span class="eyebrow">LITHOLOGY</span><h2>Class palette</h2></div><span class="count">5 CLASSES</span></div>
+      <p class="palette-hint">Choose a class for the next area. Select the swatch to change its color.</p>
+      <div id="palette" class="palette"></div>
+      <button id="apply-class" class="delete-area" disabled>Apply class to selected area</button>
+      <div class="side-divider"></div>
+      <div class="palette-heading"><div><span class="eyebrow">MACHINE LEARNING</span><h2>Prediction</h2></div><a href="/training">Training</a></div>
+      <p class="palette-hint">Experimental: unmarked pixels are assumed background. Predictions are not annotations.</p>
+      <label class="sr-only" for="prediction-model">Prediction model</label>
+      <select id="prediction-model"><option value="">No background model available</option></select>
+      <button id="predict-page" class="delete-area" disabled>Predict whole page</button>
+      <label class="control-label" for="prediction-select">Show prediction</label>
+      <select id="prediction-select"><option value="">None</option></select>
+      <p id="prediction-status" class="palette-hint" role="status"></p>
+      <div class="side-divider"></div>
+      <div class="history-buttons"><button id="undo" disabled>↶ &nbsp;Undo</button><button id="redo" disabled>↷ &nbsp;Redo</button></div>
+      <p class="shortcut-note">Scroll to zoom · Space + drag to pan<br>Delete removes an area · Ctrl/⌘ Z undo<br>Ctrl/⌘ S saves annotations</p>
+    </aside>
+    <section class="canvas-panel">
+      <div class="canvas-toolbar"><div><span class="eyebrow">SOURCE PAGE</span><strong id="canvas-title">Preparing…</strong></div><div class="canvas-actions"><button id="zoom-out" title="Zoom out">−</button><button id="fit">Fit</button><button id="zoom-in" title="Zoom in">+</button><span id="zoom-value">—</span></div></div>
+      <div id="canvas-wrap" class="canvas-wrap"><canvas id="canvas" tabindex="0" aria-label="Annotation canvas"></canvas><div id="loading" class="canvas-loading"><div class="spinner"></div><strong>Preparing your workspace</strong><span>Generating full-resolution tiles from the selected source page.</span></div></div>
+      <div class="canvas-footer"><span id="coordinates">MOVE OVER IMAGE TO SEE COORDINATES</span><span id="dimensions">SOURCE PIXELS</span></div>
+      <div id="editor-message" class="editor-message" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+</body>
+</html>

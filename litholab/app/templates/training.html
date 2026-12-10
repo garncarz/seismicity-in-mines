@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Training · LithoLab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='training.js') }}"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div><span class="eyebrow">LITHOLAB / MACHINE LEARNING</span><h1>Training &amp; models</h1></div>
+    <a class="source-badge" href="/">← Archive</a>
+  </header>
+  <main class="training-page">
+    <div id="ml-notice" role="status" aria-live="polite"></div>
+    <section class="training-section">
+      <div class="section-title"><h2>New training run</h2><span id="worker-state" class="count">Checking worker…</span></div>
+      <p class="hint">Choose separate training and validation sources. Keep related reports and boreholes in the same split. Unmarked pixels are treated as background, including any unannotated geology.</p>
+      <div id="training-sources"></div>
+      <div class="training-actions"><label>Epochs <input id="epochs" type="number" min="1" max="50" value="8"></label><button id="start-training" class="primary">Start training</button></div>
+    </section>
+    <section class="training-section"><div class="section-title"><h2>Jobs &amp; results</h2></div><p class="hint">Validation is exploratory. Metrics use overlapping patches, not independent full pages.</p><div id="ml-jobs"></div></section>
+  </main>
+</body>
+</html>
